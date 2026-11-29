@@ -1,0 +1,15 @@
+{
+  "kit": "boxing-kit",
+  "clip_dirs": ["Assets/Boxing/Haptics/stream-clips"],
+  "clips": [
+    "guard_arm_hard_t138_c",
+    "guard_arm_hard_t138_e",
+    "guard_glove_hard_t146_b",
+    "guard_glove_hard_t146_d",
+    "hit_body_hard_t140_a",
+    "hit_body_soft_t149_b",
+    "punch_body_hard_t151_b",
+    "punch_body_t150_a",
+    "punch_glove_hard_t145_b"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "kit": "boxing-kit",
+  "clips": {
+    "guard_arm_hard_t138_c": "boxing-kit.guard_arm_hard_t138_c",
+    "guard_arm_hard_t138_e": "boxing-kit.guard_arm_hard_t138_e",
+    "guard_glove_hard_t146_b": "boxing-kit.guard_glove_hard_t146_b",
+    "guard_glove_hard_t146_d": "boxing-kit.guard_glove_hard_t146_d",
+    "hit_body_hard_t140_a": "boxing-kit.hit_body_hard_t140_a",
+    "hit_body_soft_t149_b": "boxing-kit.hit_body_soft_t149_b",
+    "punch_body_hard_t151_b": "boxing-kit.punch_body_hard_t151_b",
+    "punch_body_t150_a": "boxing-kit.punch_body_t150_a",
+    "punch_glove_hard_t145_b": "boxing-kit.punch_glove_hard_t145_b"
+  }
+}
