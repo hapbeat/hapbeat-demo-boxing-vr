@@ -9,6 +9,7 @@
   "supports": {
     "haptics_toggle": true
   },
+  "haptics_delivery": ["stream", "fire"],
   "options": [
     {
       "id": "round",
