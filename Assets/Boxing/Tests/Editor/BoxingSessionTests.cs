@@ -62,7 +62,7 @@ namespace Hapbeat.Boxing.Tests
             DemoSession.RegisterHost(host);
             Assert.That(game.tuning.tutorialOnStart, Is.False);
             var pose = BoxingSceneTests.Pose();
-            for (int i = 0; i < Mathf.CeilToInt(game.tuning.autoStartSeconds * 100) + 50 && game.Round.Phase == BoxingPhase.Ready; i++) game.Simulate(.01f, pose);
+            for (int i = 0; i < Mathf.CeilToInt((game.tuning.autoStartSeconds + 1) * 100) && game.Round.Phase == BoxingPhase.Ready; i++) game.Simulate(.01f, pose);
             Assert.That(game.Round.Phase, Is.EqualTo(BoxingPhase.Countdown));
             Assert.That(game.Opponent.Scripted, Is.False);
             Assert.That(game.TutorialStep, Is.Zero);
@@ -75,7 +75,7 @@ namespace Hapbeat.Boxing.Tests
             DemoSession.RegisterHost(host);
             Assert.That(game.tuning.tutorialOnStart, Is.True);
             var pose = BoxingSceneTests.Pose();
-            for (int i = 0; i < Mathf.CeilToInt(game.tuning.autoStartSeconds * 100) + 50 && game.Round.Phase == BoxingPhase.Ready; i++) game.Simulate(.01f, pose);
+            for (int i = 0; i < Mathf.CeilToInt((game.tuning.autoStartSeconds + 1) * 100) && game.Round.Phase == BoxingPhase.Ready; i++) game.Simulate(.01f, pose);
             Assert.That(game.Round.Phase, Is.EqualTo(BoxingPhase.Tutorial));
         }
 
