@@ -12,9 +12,9 @@ namespace Hapbeat.Boxing.Tests
         private BoxingGame game;
         private BoxingTuning original;
 
-        private static string Ticket(string round) =>
+        private static string Ticket(string round, string tutorial = "on") =>
             "{\"version\":1,\"session_id\":\"0f3a9c2e7b1d4a56\",\"index\":0,\"haptics_ui\":true,\"steps\":[" +
-            "{\"demo_id\":\"boxing\",\"title\":\"Boxing\",\"package\":\"com.hapbeat.boxing\",\"activity\":\"com.unity3d.player.UnityPlayerGameActivity\",\"options\":{\"round\":\"" + round + "\"},\"retry\":true}]," +
+            "{\"demo_id\":\"boxing\",\"title\":\"Boxing\",\"package\":\"com.hapbeat.boxing\",\"activity\":\"com.unity3d.player.UnityPlayerGameActivity\",\"options\":{\"tutorial\":\"" + tutorial + "\",\"round\":\"" + round + "\"},\"retry\":true}]," +
             "\"finish\":{\"package\":\"jp.hapbeat.demohub\",\"activity\":\"com.unity3d.player.UnityPlayerGameActivity\"}}";
 
         private static DemoSessionDescriptor Descriptor()
@@ -50,6 +50,33 @@ namespace Hapbeat.Boxing.Tests
             var round = descriptor.FindOption("round");
             Assert.That(round.Default, Is.EqualTo("55"));
             Assert.That(round.HasValue("30") && round.HasValue("55"), Is.True);
+            var tutorial = descriptor.FindOption("tutorial");
+            Assert.That(tutorial.Default, Is.EqualTo("on"));
+            Assert.That(tutorial.HasValue("on") && tutorial.HasValue("off"), Is.True);
+        }
+
+        [Test] public void SessionTutorialOffStartsWithTheCountdownLikeARetry()
+        {
+            Assert.That(DemoSession.TryBegin(Ticket("55", "off"), "boxing", Descriptor(), out var error), Is.True, error);
+            var host = game.gameObject.AddComponent<BoxingSessionHost>();
+            DemoSession.RegisterHost(host);
+            Assert.That(game.tuning.tutorialOnStart, Is.False);
+            var pose = BoxingSceneTests.Pose();
+            for (int i = 0; i < Mathf.CeilToInt(game.tuning.autoStartSeconds * 100) + 50 && game.Round.Phase == BoxingPhase.Ready; i++) game.Simulate(.01f, pose);
+            Assert.That(game.Round.Phase, Is.EqualTo(BoxingPhase.Countdown));
+            Assert.That(game.Opponent.Scripted, Is.False);
+            Assert.That(game.TutorialStep, Is.Zero);
+        }
+
+        [Test] public void SessionTutorialOnKeepsTheTutorialFirst()
+        {
+            Assert.That(DemoSession.TryBegin(Ticket("55", "on"), "boxing", Descriptor(), out var error), Is.True, error);
+            var host = game.gameObject.AddComponent<BoxingSessionHost>();
+            DemoSession.RegisterHost(host);
+            Assert.That(game.tuning.tutorialOnStart, Is.True);
+            var pose = BoxingSceneTests.Pose();
+            for (int i = 0; i < Mathf.CeilToInt(game.tuning.autoStartSeconds * 100) + 50 && game.Round.Phase == BoxingPhase.Ready; i++) game.Simulate(.01f, pose);
+            Assert.That(game.Round.Phase, Is.EqualTo(BoxingPhase.Tutorial));
         }
 
         [Test] public void SessionRoundEndsInTheCompletionPanelAndRetryRestartsTheRound()

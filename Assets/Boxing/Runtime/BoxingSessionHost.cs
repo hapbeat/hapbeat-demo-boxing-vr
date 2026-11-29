@@ -6,7 +6,8 @@ using UnityEngine.SceneManagement;
 namespace Hapbeat.Boxing
 {
     /// <summary>
-    /// Demo Session adapter. `round` sets the round length; in session mode the result ends in the
+    /// Demo Session adapter. `round` sets the round length and `tutorial` (on / off) whether the first start runs the
+    /// tutorial (<see cref="BoxingTuning.tutorialOnStart"/>); in session mode the result ends in the
     /// shared completion panel instead of the next round starting by itself, and retry is RESTART ROUND.
     /// The shared pause (settings Pause Menu) and its CONTROL fallbacks `menu_open` / `menu_close` / `restart`
     /// reach the game through <see cref="SetGameplayPaused"/> and <see cref="Restart"/>; Boxing has no IDemoAppControls.
@@ -50,6 +51,12 @@ namespace Hapbeat.Boxing
             if (game == null) game = GetComponent<BoxingGame>();
             if (options.TryGetValue("round", out var round) && int.TryParse(round, out var seconds) && seconds >= 10)
                 game.tuning.roundSeconds = seconds;
+            // tutorial off: the first start goes straight to the countdown, as retry, restart and the next round do (BoxingGame.StartRound).
+            if (options.TryGetValue("tutorial", out var tutorial))
+            {
+                if (tutorial == "on") game.tuning.tutorialOnStart = true;
+                else if (tutorial == "off") game.tuning.tutorialOnStart = false;
+            }
             // haptics_db (scope device) is read like outside a session, through DemoSession.GetOption.
             game.ApplyHapticsTrim();
             game.HoldResultsForSession = true;

@@ -12,6 +12,30 @@
   "haptics_delivery": ["stream", "fire"],
   "options": [
     {
+      "id": "tutorial",
+      "label": {
+        "ja": "チュートリアル",
+        "en": "Tutorial"
+      },
+      "default": "on",
+      "values": [
+        {
+          "value": "on",
+          "label": {
+            "ja": "あり",
+            "en": "On"
+          }
+        },
+        {
+          "value": "off",
+          "label": {
+            "ja": "なし",
+            "en": "Off"
+          }
+        }
+      ]
+    },
+    {
       "id": "round",
       "label": {
         "ja": "ラウンド",
