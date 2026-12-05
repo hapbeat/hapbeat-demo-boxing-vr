@@ -37,6 +37,8 @@ namespace Hapbeat.Boxing.Editor
         public const int Height = 720;
         /// <summary>The 2026-10 PV's view: a near-level eye, the opponent and the own gloves in view.</summary>
         public const float FieldOfView = 62f, PitchDegrees = -1.5f;
+        /// <summary>The camera's near plane for the recording only (metres; the scene's is 0.045).</summary>
+        public const float NearClip = .005f;
         /// <summary>The opponent's AI seed (BoxingOpponent): the same run gives the same round.</summary>
         public const int Seed = 1;
         /// <summary>Seconds of the result kept after the round ends (before the next round would start).</summary>
@@ -71,6 +73,8 @@ namespace Hapbeat.Boxing.Editor
 
             var camera = game.input.headCamera;
             camera.fieldOfView = FieldOfView; camera.aspect = Width / (float)Height;
+            // An opponent's punch to the face reaches the eye: the scene's near plane (4.5 cm) cut the glove open there.
+            camera.nearClipPlane = NearClip;
             var target = new RenderTexture(Width, Height, 24); target.Create();
             var pixels = new Texture2D(Width, Height, TextureFormat.RGB24, false);
             var request = new UniversalRenderPipeline.SingleCameraRequest { destination = target };
@@ -125,7 +129,7 @@ namespace Hapbeat.Boxing.Editor
                     float after = (float)flashField.GetValue(game.presentation);
                     flashLeft = Mathf.Max(0, (flashed ? after + editorDelta : after == before ? flashLeft : after) - dt);
                 }
-                camera.transform.SetPositionAndRotation(player.Head, player.HeadRotation);
+                camera.transform.SetPositionAndRotation(player.Head - player.HeadRotation * Vector3.forward * PullBack(game.Opponent, player.Head), player.HeadRotation);
                 // The frame's board, gloves and flash as the headset draws them after this step (no game time passes).
                 flashField.SetValue(game.presentation, flashLeft + editorDelta);
                 game.presentation.Render(game, pose, true);
@@ -161,6 +165,18 @@ namespace Hapbeat.Boxing.Editor
                 frame, frame / (float)Fps, fired.Count, round.Outcome, round.PlayerHealth <= 0 || round.EnemyHealth <= 0, round.PlayerHealth, round.EnemyHealth,
                 round.Hits, round.Blocks, round.Taken, round.Dodges,
                 string.Join(",", fired.GroupBy(f => BoxingHapticImport.TableCue(BoxingFeedback.CueName(f.impact))).OrderBy(g => g.Key).Select(g => g.Key + "x" + g.Count()))));
+        }
+
+        /// <summary>
+        /// How far the drawn eye stays behind the game's head (metres, the recording only): an opponent's glove closer
+        /// than PullStart pulls it back, up to PullMaximum at the face, so a punch to the face does not fill the view.
+        /// The game (contacts, the player's pose) keeps the head where it is.
+        /// </summary>
+        public const float PullStart = .4f, PullFull = .15f, PullMaximum = .15f;
+        private static float PullBack(BoxingOpponent o, Vector3 head)
+        {
+            float d = Mathf.Min(Vector3.Distance(o.Left, head), Vector3.Distance(o.Right, head));
+            return PullMaximum * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(PullStart, PullFull, d));
         }
 
         /// <summary>
